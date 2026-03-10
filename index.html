@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MarketPulse AI — Market News Summarizer & Signal Detector</title>
+  <meta name="description" content="AI-powered market news summarizer and investment signal detector for college students. Powered by Purdue GenAI." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ════════════════ HEADER ════════════════ -->
+  <header>
+    <div class="logo">
+      <div class="logo-icon">📡</div>
+      <div class="logo-text">
+        <h1>MarketPulse AI</h1>
+        <p>Market News Summarizer &amp; Signal Detector</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <div id="live-clock"><span class="live-dot"></span>Loading…</div>
+    </div>
+  </header>
+
+  <!-- ════════════════ API KEY PANEL ════════════════ -->
+  <div id="api-panel">
+    <div class="api-panel-row">
+      <span class="api-label">🔑 Purdue GenAI API Key</span>
+      <input
+        id="api-key-input"
+        type="password"
+        placeholder="Paste your Purdue GenAI API key (sk-…)"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <button id="btn-save-key" class="btn btn-secondary" style="padding:9px 18px;font-size:13px;">Save Key</button>
+      <span id="api-status" class="api-status"></span>
+    </div>
+    <p style="margin-top:10px;font-size:11px;color:var(--text-muted);">
+      🔒 Your key is stored only in this browser tab's session — never sent anywhere except Purdue's own servers.
+      Endpoint: <code style="color:var(--neon-blue);font-size:11px;">genai.rcac.purdue.edu</code>
+    </p>
+  </div>
+
+  <!-- ════════════════ MAIN GRID ════════════════ -->
+  <div class="main-grid">
+
+    <!-- ── LEFT COLUMN ── -->
+    <div class="input-col">
+
+      <!-- Input Card -->
+      <div class="card">
+        <div class="card-title">
+          📰 News Article Analyzer
+          <span class="badge">Powered by LLaMA 3.3 70B</span>
+        </div>
+
+        <!-- Ticker -->
+        <div style="margin-bottom:18px;">
+          <div class="field-label">🏷️ Ticker Symbol <span style="color:var(--text-muted);font-weight:400;text-transform:none;letter-spacing:0;">(optional)</span></div>
+          <input id="ticker-input" type="text" placeholder="AAPL" maxlength="10" />
+        </div>
+
+        <!-- Article Textarea -->
+        <div>
+          <div class="field-label">📄 Paste News Article or Excerpt</div>
+          <textarea
+            id="news-input"
+            placeholder="Paste any financial news article here — earnings reports, Fed announcements, analyst upgrades, regulatory news, company press releases…
+
+Or click 'Load Sample' below to try a pre-loaded example. ✨"
+          ></textarea>
+        </div>
+
+        <!-- Actions -->
+        <div class="input-actions" style="margin-top:16px;">
+          <button id="btn-analyze" class="btn btn-primary" disabled>
+            🚀 Analyze Signal
+          </button>
+          <button id="btn-sample" class="btn btn-secondary">
+            📋 Load Sample
+          </button>
+          <button id="btn-clear" class="btn btn-ghost">
+            🗑 Clear
+          </button>
+        </div>
+      </div>
+
+      <!-- Typing Indicator -->
+      <div id="typing-indicator">
+        <div class="typing-dots">
+          <span></span><span></span><span></span>
+        </div>
+        <span id="typing-text">Analyzing with Purdue AI…</span>
+      </div>
+
+      <!-- ════ RESULTS PANEL ════ -->
+      <div id="results-panel">
+
+        <!-- AI Summary -->
+        <div class="card">
+          <div class="card-title">🧠 AI Summary</div>
+          <ul class="summary-list" id="summary-list"></ul>
+        </div>
+
+        <!-- Signal Tags -->
+        <div class="card">
+          <div class="card-title">📊 Market Signals Detected</div>
+          <div class="signals-row" id="signals-row"></div>
+          <p style="margin-top:12px;font-size:12px;color:var(--text-muted);">
+            Signals reflect AI interpretation of article content — not investment advice.
+          </p>
+        </div>
+
+        <!-- Urgency Meter -->
+        <div class="card">
+          <div class="card-title">🌡️ Urgency Rating</div>
+          <div class="urgency-row">
+            <div class="urgency-label-col">
+              <div class="urgency-score" id="urgency-score">—</div>
+              <div class="urgency-desc" id="urgency-desc">Awaiting analysis</div>
+            </div>
+            <div style="flex:1;">
+              <div class="urgency-bar-wrap">
+                <div class="urgency-bar" id="urgency-bar"></div>
+              </div>
+              <div class="urgency-ticks">
+                <span>1 Noise</span>
+                <span>5 Notable</span>
+                <span>10 Critical</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Student Takeaway -->
+        <div class="card">
+          <div class="card-title">💬 What Does This Mean For You?</div>
+          <p class="takeaway-text" id="takeaway-text"></p>
+        </div>
+
+      </div>
+      <!-- /results-panel -->
+
+    </div>
+    <!-- /input-col -->
+
+    <!-- ── SIDEBAR ── -->
+    <div class="sidebar-col">
+
+      <!-- Signal History -->
+      <div class="card">
+        <div class="card-title">
+          ⚡ Signal History
+          <span style="margin-left:auto;font-size:11px;font-weight:400;color:var(--text-muted);">This session</span>
+        </div>
+        <div id="history-list">
+          <div class="history-empty">📭 No analyses yet.<br>Paste an article and hit Analyze!</div>
+        </div>
+      </div>
+
+      <!-- Quick Tips Card -->
+      <div class="card">
+        <div class="card-title">💡 How to Use</div>
+        <div class="tip-item">
+          <span class="tip-icon">1️⃣</span>
+          <span>Save your Purdue GenAI API key in the panel above.</span>
+        </div>
+        <div class="tip-item">
+          <span class="tip-icon">2️⃣</span>
+          <span>Paste any stock news article or click <strong>Load Sample</strong> to try a preloaded example.</span>
+        </div>
+        <div class="tip-item">
+          <span class="tip-icon">3️⃣</span>
+          <span>Optionally enter a ticker symbol (e.g. NVDA) for better context tags.</span>
+        </div>
+        <div class="tip-item">
+          <span class="tip-icon">4️⃣</span>
+          <span>Hit <strong>🚀 Analyze Signal</strong> and watch the AI break it down in seconds.</span>
+        </div>
+        <div class="tip-item">
+          <span class="tip-icon">5️⃣</span>
+          <span>Check the <strong>Urgency Rating</strong> — higher means more is happening in the market.</span>
+        </div>
+      </div>
+
+      <!-- What signals mean -->
+      <div class="card">
+        <div class="card-title">📖 Signal Legend</div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="signal-tag tag-positive" style="animation:none;opacity:1;">🐂 Bullish</span>
+            <span style="font-size:12px;color:var(--text-secondary);">Positive price catalyst</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="signal-tag tag-negative" style="animation:none;opacity:1;">🐻 Bearish</span>
+            <span style="font-size:12px;color:var(--text-secondary);">Downside risk signal</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="signal-tag tag-catalyst" style="animation:none;opacity:1;">🚀 Catalyst</span>
+            <span style="font-size:12px;color:var(--text-secondary);">Major event / news driver</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="signal-tag tag-neutral" style="animation:none;opacity:1;">⚖️ Neutral</span>
+            <span style="font-size:12px;color:var(--text-secondary);">Mixed or uncertain signal</span>
+          </div>
+        </div>
+        <p style="margin-top:14px;font-size:11px;color:var(--text-muted);line-height:1.6;">
+          ⚠️ This tool is for <strong>educational purposes only</strong> and does not constitute financial advice. Always do your own research (DYOR).
+        </p>
+      </div>
+
+    </div>
+    <!-- /sidebar-col -->
+
+  </div>
+  <!-- /main-grid -->
+
+  <!-- ════════════════ FOOTER ════════════════ -->
+  <footer>
+    <p>
+      MarketPulse AI &nbsp;·&nbsp;
+      Built for <strong>MGMT 49000</strong> at Purdue University &nbsp;·&nbsp;
+      Powered by <a href="https://genai.rcac.purdue.edu" target="_blank" rel="noopener">Purdue GenAI Studio</a> (LLaMA&nbsp;3.3&nbsp;70B)
+    </p>
+    <p style="margin-top:6px;">
+      🔒 Your data stays within Purdue's on-premise AI infrastructure.
+    </p>
+  </footer>
+
+</div>
+<!-- /app -->
+
+<!-- Toast Notification -->
+<div id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
